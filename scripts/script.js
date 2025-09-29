@@ -41,7 +41,7 @@ async function insertCountries() {
         // console.log(countriesFiltrados);
     } else if (inputSearchValue) {
         countriesFiltrados = countriesRequest.filter(countrie => countrie.name.toLowerCase() === inputSearchValue);
-        console.log(countriesFiltrados);
+        // console.log(countriesFiltrados);
 
         if(countriesFiltrados.length === 0) {
             contriesContainer.innerHTML = `
