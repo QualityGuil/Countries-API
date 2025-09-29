@@ -26,52 +26,73 @@ async function getCountries() {
 
 async function insertCountries() {
 
-    const contriesContainer = document.querySelector('.contries__container');
+    const contriesContainer = document.querySelector('.countries__card__container');
 
-    const countries = await getCountries();
+    const countriesRequest = await getCountries();
 
     let countriesFiltrados
 
-    const filter = document.querySelector('#contries__filter');
+    const filterValue = document.querySelector('#countries__filter').value;
 
-    const inputSearch = document.querySelector('#input__search');
+    const inputSearchValue = document.querySelector('#input__search').value;
 
-    if (!filter.value && !inputSearch.value) {
+    if (!filterValue && !inputSearchValue) {
+        countriesFiltrados = countriesRequest;
+        // console.log(countriesFiltrados);
+    } else if (inputSearchValue) {
+        countriesFiltrados = countriesRequest.filter(countrie => countrie.name.toLowerCase() === inputSearchValue);
+        console.log(countriesFiltrados);
 
-        countries.map((countrie) => {
-            contriesContainer.innerHTML += `
-                <div class="contrie__card">
-
-                    <a href="#">
-                        <img src="${countrie.flags.png}" alt="  img" class="img__card">
-                    </a>
-
-                    <h3 class="title__card">${countrie.name}</h3>
-
-                    <div class="info__card">
-                        <p class="info__content">Population: <span>${countrie.population}</span></p>
-                        <p class="info__content">Region: <span>${countrie.region}</span></p>
-                        <p class="info__content">Capital: <span>${countrie.capital}</span></p>
-                    </div>
-
-                </div>
+        if(countriesFiltrados.length === 0) {
+            contriesContainer.innerHTML = `
+            <h2>Countrie '${inputSearchValue}' not found!</h2>
             `;
-        });
+            return;
+        }
 
+    } else if (filterValue) {
+        countriesFiltrados = countriesRequest.filter(countrie => countrie.region === filterValue);
+        // console.log(countriesFiltrados);
+        // console.log(filterValue);
     }
-    // else if () {
-        
-    // }
 
+    contriesContainer.innerHTML = '';
 
+    countriesFiltrados.map((countrie) => {
+        contriesContainer.innerHTML += `
+            <div class="countrie__card">
+
+                <a href="#">
+                    <img src="${countrie.flags.png}" alt="  img" class="img__card">
+                </a>
+
+                <h3 class="title__card">${countrie.name}</h3>
+
+                <div class="info__card">
+                    <p class="info__content">Population: <span>${countrie.population}</span></p>
+                    <p class="info__content">Region: <span>${countrie.region}</span></p>
+                    <p class="info__content">Capital: <span>${countrie.capital}</span></p>
+                </div>
+
+            </div>
+        `;
+    });
 
 }
 
 
-const filter = document.querySelector('#contries__filter');
+const filter = document.querySelector('#countries__filter');
+const inputSearchValue = document.querySelector('#input__search');
 
-filter.addEventListener('change', (event) => {
-
-    const valorSelecionado = event.target.value;
-
+filter.addEventListener('change', () => {
+    inputSearchValue.value = '';
+    insertCountries();
 });
+
+inputSearchValue.addEventListener('keypress', (event) => {
+    if (event.key === 'Enter') {
+        // const optionToChange = filter.options[0].value;
+        filter.value = '';
+        insertCountries();
+    }
+})
